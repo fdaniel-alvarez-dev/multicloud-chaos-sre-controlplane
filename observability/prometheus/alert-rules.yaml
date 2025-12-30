@@ -1,0 +1,60 @@
+# PrometheusRule is applied per cluster by hack/deploy-apps.sh.
+# This file is the "source of truth" for the repo.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: sre-controlplane-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: slo.burnrate.demo
+      rules:
+        - alert: PodinfoDown
+          expr: up{job="podinfo"} == 0
+          for: 30s
+          labels:
+            severity: page
+          annotations:
+            summary: "podinfo is down"
+            description: "Prometheus scrape failed for job=podinfo (likely outage during a chaos drill)."
+        - alert: SLOFastBurnRateDemo
+          expr: (1 - avg_over_time(up{job="podinfo"}[5m])) > 0
+          for: 2m
+          labels:
+            severity: ticket
+          annotations:
+            summary: "Fast burn-rate signal (demo)"
+            description: "Replace with SLI-specific burn-rate math per SLO registry. This demo uses uptime gaps."
+        - alert: PodinfoHighLatencyP95
+          expr: |
+            histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job="podinfo"}[5m])) by (le)) > 0.5
+          for: 5m
+          labels:
+            severity: ticket
+          annotations:
+            summary: "High latency (p95) on podinfo"
+            description: "p95 > 500ms for 5m. Investigate saturation and downstream dependencies."
+        - alert: PodinfoHighErrorRate
+          expr: |
+            (
+              sum(rate(http_requests_total{job="podinfo",status=~"5.."}[5m]))
+              /
+              sum(rate(http_requests_total{job="podinfo"}[5m]))
+            ) > 0.05
+          for: 5m
+          labels:
+            severity: ticket
+          annotations:
+            summary: "High 5xx error ratio on podinfo"
+            description: "5xx ratio > 5% for 5m."
+        - alert: PodinfoHighCPU
+          expr: |
+            sum(rate(container_cpu_usage_seconds_total{namespace="apps",pod=~"podinfo.*",container!="POD"}[5m])) > 0.8
+          for: 10m
+          labels:
+            severity: ticket
+          annotations:
+            summary: "High CPU usage on podinfo pods"
+            description: "Sustained CPU usage may indicate saturation or runaway load."

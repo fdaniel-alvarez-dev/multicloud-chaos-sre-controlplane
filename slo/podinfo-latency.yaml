@@ -1,0 +1,6 @@
+name: podinfo-latency-p95
+service: podinfo
+objective: 0.99
+window_days: 30
+prometheus_query: 'histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job="podinfo"}[5m])) by (le))'
+

@@ -1,0 +1,16 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: pod-kill-${DRILL_ID}
+  namespace: ${NAMESPACE}
+spec:
+  action: pod-kill
+  mode: one
+  selector:
+    namespaces:
+      - ${NAMESPACE}
+    labelSelectors:
+      app.kubernetes.io/name: ${SERVICE}
+  duration: "90s"
+  gracePeriod: 0
+

@@ -1,0 +1,7 @@
+dashboard:
+  create: false
+
+chaosDaemon:
+  runtime: containerd
+  socketPath: /run/containerd/containerd.sock
+

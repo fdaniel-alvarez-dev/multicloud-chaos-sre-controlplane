@@ -1,0 +1,14 @@
+daily_cost_usd:
+  - date: "2025-12-01"
+    cost_usd: 12.2
+  - date: "2025-12-02"
+    cost_usd: 11.7
+  - date: "2025-12-03"
+    cost_usd: 12.0
+  - date: "2025-12-04"
+    cost_usd: 12.4
+  - date: "2025-12-05"
+    cost_usd: 38.0
+  - date: "2025-12-06"
+    cost_usd: 12.1
+

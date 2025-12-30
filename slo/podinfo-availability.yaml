@@ -1,0 +1,6 @@
+name: podinfo-availability
+service: podinfo
+objective: 0.999
+window_days: 30
+prometheus_query: 'avg_over_time(up{job="podinfo"}[5m])'
+

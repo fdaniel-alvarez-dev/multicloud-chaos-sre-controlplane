@@ -1,0 +1,12 @@
+grafana:
+  adminUser: admin
+  adminPassword: admin
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    scrapeInterval: 15s
+
+alertmanager:
+  enabled: true
+
